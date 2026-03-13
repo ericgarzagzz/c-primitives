@@ -69,10 +69,37 @@ void test_slicings() {
   test_passed("test_slicings");
 }
 
+void test_chopping() {
+  SV a = SV("This is a message");
+
+  assert(sv_chop_prefix(&a, SV("This ")));
+  assert(sv_equals(a, SV("is a message")));
+
+  assert(!sv_chop_prefix(&a, SV("That ")));
+  assert(sv_equals(a, SV("is a message")));
+
+  assert(sv_chop_suffix(&a, SV(" message")));
+  assert(sv_equals(a, SV("is a")));
+
+  assert(!sv_chop_suffix(&a, SV(" missing")));
+  assert(sv_equals(a, SV("is a")));
+
+  SV b = SV("prefix");
+  assert(sv_chop_prefix(&b, SV("prefix")));
+  assert(b.count == 0);
+
+  SV c = SV("suffix");
+  assert(sv_chop_suffix(&c, SV("suffix")));
+  assert(c.count == 0);
+
+  test_passed("test_chopping");
+}
+
 int main() {
   test_initialization();
   test_comparisons();
   test_slicings();
+  test_chopping();
 
   return 0;
 }

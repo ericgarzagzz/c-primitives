@@ -27,6 +27,10 @@ bool sv_ends_with(SV sv, SV suffix);
 /* slicing */
 SV sv_slice(SV s, size_t pos, size_t len);
 
+/* chopping */
+bool sv_chop_prefix(SV *s, SV prefix);
+bool sv_chop_suffix(SV *s, SV suffix);
+
 #endif // SV_H
 
 #ifdef SV_IMPLEMENTATION
@@ -74,6 +78,25 @@ SV sv_slice(SV s, size_t pos, size_t len) {
       .count = len,
   };
   return sv;
+}
+
+bool sv_chop_prefix(SV *s, SV prefix) {
+  if (!sv_starts_with(*s, prefix))
+    return false;
+
+  s->data += prefix.count;
+  s->count -= prefix.count;
+
+  return true;
+}
+
+bool sv_chop_suffix(SV *s, SV suffix) {
+  if (!sv_ends_with(*s, suffix))
+    return false;
+
+  s->count -= suffix.count;
+
+  return true;
 }
 
 #endif
