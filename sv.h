@@ -18,6 +18,7 @@ SV sv_from_cstr(const char *cstr);
 SV sv_from_str(const char *str, size_t str_size);
 bool sv_equals(SV a, SV b);
 bool sv_starts_with(SV sv, SV prefix);
+bool sv_ends_with(SV sv, SV suffix);
 
 #endif // SV_H
 
@@ -46,6 +47,14 @@ bool sv_equals(SV a, SV b) {
 bool sv_starts_with(SV sv, SV prefix) {
   return sv.count >= prefix.count &&
          memcmp(sv.data, prefix.data, prefix.count) == 0;
+}
+
+bool sv_ends_with(SV sv, SV suffix) {
+  if (sv.count < suffix.count)
+    return false;
+
+  const char *offset = sv.data + sv.count - suffix.count;
+  return memcmp(offset, suffix.data, suffix.count) == 0;
 }
 
 #endif

@@ -49,6 +49,24 @@ void test_filters() {
   if (sv_starts_with(a, d)) {
     printf("ERROR(test_filters): a should NOT start with d.\n");
   }
+
+  // Ends with
+  a = SV("This is a message");
+  b = SV("message");
+  c = SV("not a message");
+  d = SV("This is a larger message");
+
+  if (!sv_ends_with(a, b)) {
+    printf("ERROR(test_filters): a should end with b.\n");
+  }
+
+  if (sv_ends_with(a, c)) {
+    printf("ERROR(test_filters): a should NOT end with c.\n");
+  }
+
+  if (sv_ends_with(a, d)) {
+    printf("ERROR(test_filters): a should NOT end with d.\n");
+  }
 }
 
 int main() {
