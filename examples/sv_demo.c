@@ -29,25 +29,23 @@ void test_comparisons() {
   if (sv_equals(a, d)) {
     printf("ERROR(test_comparisons): a and d should NOT be equal.\n");
   }
-}
 
-void test_filters() {
   // Starts with
-  SV a = SV("This is a message");
-  SV b = SV("This is a");
-  SV c = SV("This is not");
-  SV d = SV("This is a larger message");
+  a = SV("This is a message");
+  b = SV("This is a");
+  c = SV("This is not");
+  d = SV("This is a larger message");
 
   if (!sv_starts_with(a, b)) {
-    printf("ERROR(test_filters): a should start with b.\n");
+    printf("ERROR(test_comparisons): a should start with b.\n");
   }
 
   if (sv_starts_with(a, c)) {
-    printf("ERROR(test_filters): a should NOT start with c.\n");
+    printf("ERROR(test_comparisons): a should NOT start with c.\n");
   }
 
   if (sv_starts_with(a, d)) {
-    printf("ERROR(test_filters): a should NOT start with d.\n");
+    printf("ERROR(test_comparisons): a should NOT start with d.\n");
   }
 
   // Ends with
@@ -57,22 +55,21 @@ void test_filters() {
   d = SV("This is a larger message");
 
   if (!sv_ends_with(a, b)) {
-    printf("ERROR(test_filters): a should end with b.\n");
+    printf("ERROR(test_comparisons): a should end with b.\n");
   }
 
   if (sv_ends_with(a, c)) {
-    printf("ERROR(test_filters): a should NOT end with c.\n");
+    printf("ERROR(test_comparisons): a should NOT end with c.\n");
   }
 
   if (sv_ends_with(a, d)) {
-    printf("ERROR(test_filters): a should NOT end with d.\n");
+    printf("ERROR(test_comparisons): a should NOT end with d.\n");
   }
 }
 
 int main() {
   test_initialization();
   test_comparisons();
-  test_filters();
 
   return 0;
 }
