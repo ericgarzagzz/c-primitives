@@ -1,14 +1,20 @@
 #define SV_IMPLEMENTATION
 #include "../sv.h"
+#include <assert.h>
 #include <stdio.h>
+
+void test_passed(const char *name) { printf("%s passed\n", name); }
 
 void test_initialization() {
   SV msg = SV("This is a message");
-  printf(SV_FORMAT "\n", SV_ARG(msg));
 
   char arr[] = {'H', 'i'};
   SV msg2 = sv_from_str(arr, sizeof(arr));
-  printf(SV_FORMAT "\n", SV_ARG(msg2));
+
+  assert(msg.count == sizeof("This is a message") - 1);
+  assert(sv_equals(msg2, SV("Hi")));
+
+  test_passed("test_initialization");
 }
 
 void test_comparisons() {
@@ -18,17 +24,9 @@ void test_comparisons() {
   SV c = SV("Hello");
   SV d = SV("Ai");
 
-  if (!sv_equals(a, b)) {
-    printf("ERROR(test_comparisons): a and b should be equal.\n");
-  }
-
-  if (sv_equals(a, c)) {
-    printf("ERROR(test_comparisons): a and c should NOT be equal.\n");
-  }
-
-  if (sv_equals(a, d)) {
-    printf("ERROR(test_comparisons): a and d should NOT be equal.\n");
-  }
+  assert(sv_equals(a, b));
+  assert(!sv_equals(a, c));
+  assert(!sv_equals(a, d));
 
   // Starts with
   a = SV("This is a message");
@@ -36,17 +34,9 @@ void test_comparisons() {
   c = SV("This is not");
   d = SV("This is a larger message");
 
-  if (!sv_starts_with(a, b)) {
-    printf("ERROR(test_comparisons): a should start with b.\n");
-  }
-
-  if (sv_starts_with(a, c)) {
-    printf("ERROR(test_comparisons): a should NOT start with c.\n");
-  }
-
-  if (sv_starts_with(a, d)) {
-    printf("ERROR(test_comparisons): a should NOT start with d.\n");
-  }
+  assert(sv_starts_with(a, b));
+  assert(!sv_starts_with(a, c));
+  assert(!sv_starts_with(a, d));
 
   // Ends with
   a = SV("This is a message");
@@ -54,17 +44,11 @@ void test_comparisons() {
   c = SV("not a message");
   d = SV("This is a larger message");
 
-  if (!sv_ends_with(a, b)) {
-    printf("ERROR(test_comparisons): a should end with b.\n");
-  }
+  assert(sv_ends_with(a, b));
+  assert(!sv_ends_with(a, c));
+  assert(!sv_ends_with(a, d));
 
-  if (sv_ends_with(a, c)) {
-    printf("ERROR(test_comparisons): a should NOT end with c.\n");
-  }
-
-  if (sv_ends_with(a, d)) {
-    printf("ERROR(test_comparisons): a should NOT end with d.\n");
-  }
+  test_passed("test_comparisons");
 }
 
 void test_slicings() {
@@ -72,27 +56,17 @@ void test_slicings() {
 
   SV b = SV("This");
   SV c = sv_slice(a, 0, 4);
-  if (!sv_equals(b, c)) {
-    printf("ERROR(test_slicings): expected \"" SV_FORMAT
-           "\" but got \"" SV_FORMAT "\"\n",
-           SV_ARG(b), SV_ARG(c));
-  }
+  assert(sv_equals(b, c));
 
   SV d = SV("is");
   SV e = sv_slice(a, 5, 2);
-  if (!sv_equals(d, e)) {
-    printf("ERROR(test_slicings): expected \"" SV_FORMAT
-           "\" but got \"" SV_FORMAT "\"\n",
-           SV_ARG(d), SV_ARG(e));
-  }
+  assert(sv_equals(d, e));
 
   SV f = SV("is a");
   SV g = sv_slice(a, 5, 4);
-  if (!sv_equals(f, g)) {
-    printf("ERROR(test_slicings): expected \"" SV_FORMAT
-           "\" but got \"" SV_FORMAT "\"\n",
-           SV_ARG(f), SV_ARG(g));
-  }
+  assert(sv_equals(f, g));
+
+  test_passed("test_slicings");
 }
 
 int main() {
