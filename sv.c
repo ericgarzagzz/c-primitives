@@ -16,7 +16,8 @@ typedef struct {
 
 SV sv_from_cstr(const char *cstr);
 SV sv_from_str(const char *str, size_t str_size);
-bool sv_equals(const SV a, const SV b);
+bool sv_equals(SV a, SV b);
+bool sv_starts_with(SV sv, SV prefix);
 
 #endif // __SV_H__
 
@@ -38,11 +39,13 @@ SV sv_from_str(const char *str, size_t str_size) {
   return sv;
 }
 
-bool sv_equals(const SV a, const SV b) {
-  if (a.count != b.count)
-    return false;
+bool sv_equals(SV a, SV b) {
+  return a.count == b.count && memcmp(a.data, b.data, a.count) == 0;
+}
 
-  return memcmp(a.data, b.data, a.count) == 0;
+bool sv_starts_with(SV sv, SV prefix) {
+  return sv.count >= prefix.count &&
+         memcmp(sv.data, prefix.data, prefix.count) == 0;
 }
 
 #endif
