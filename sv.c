@@ -1,6 +1,7 @@
 #ifndef SV_H
 #define SV_H
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <string.h>
 
@@ -15,6 +16,7 @@ typedef struct {
 
 SV sv_from_cstr(const char *cstr);
 SV sv_from_str(const char *str, size_t str_size);
+bool sv_equals(const SV a, const SV b);
 
 #endif // __SV_H__
 
@@ -34,6 +36,13 @@ SV sv_from_str(const char *str, size_t str_size) {
       .count = str_size,
   };
   return sv;
+}
+
+bool sv_equals(const SV a, const SV b) {
+  if (a.count != b.count)
+    return false;
+
+  return memcmp(a.data, b.data, a.count) == 0;
 }
 
 #endif
