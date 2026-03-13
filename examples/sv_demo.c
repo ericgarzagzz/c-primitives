@@ -1,5 +1,5 @@
 #define SV_IMPLEMENTATION
-#include "../sv.c"
+#include "../sv.h"
 #include <stdio.h>
 
 void test_initialization() {

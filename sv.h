@@ -19,7 +19,7 @@ SV sv_from_str(const char *str, size_t str_size);
 bool sv_equals(SV a, SV b);
 bool sv_starts_with(SV sv, SV prefix);
 
-#endif // __SV_H__
+#endif // SV_H
 
 #ifdef SV_IMPLEMENTATION
 
