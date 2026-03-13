@@ -1,6 +1,7 @@
 #ifndef SV_H
 #define SV_H
 
+#include <assert.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <string.h>
@@ -14,11 +15,17 @@ typedef struct {
   size_t count;
 } SV;
 
+/* initializers */
 SV sv_from_cstr(const char *cstr);
 SV sv_from_str(const char *str, size_t str_size);
+
+/* comparison */
 bool sv_equals(SV a, SV b);
 bool sv_starts_with(SV sv, SV prefix);
 bool sv_ends_with(SV sv, SV suffix);
+
+/* slicing */
+SV sv_slice(SV s, size_t pos, size_t len);
 
 #endif // SV_H
 
@@ -55,6 +62,18 @@ bool sv_ends_with(SV sv, SV suffix) {
 
   const char *offset = sv.data + sv.count - suffix.count;
   return memcmp(offset, suffix.data, suffix.count) == 0;
+}
+
+SV sv_slice(SV s, size_t pos, size_t len) {
+  assert(pos < s.count);
+  assert(len < s.count);
+  assert(pos + len <= s.count);
+
+  SV sv = {
+      .data = s.data + pos,
+      .count = len,
+  };
+  return sv;
 }
 
 #endif

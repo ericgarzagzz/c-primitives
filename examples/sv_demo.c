@@ -67,9 +67,38 @@ void test_comparisons() {
   }
 }
 
+void test_slicings() {
+  SV a = SV("This is a message");
+
+  SV b = SV("This");
+  SV c = sv_slice(a, 0, 4);
+  if (!sv_equals(b, c)) {
+    printf("ERROR(test_slicings): expected \"" SV_FORMAT
+           "\" but got \"" SV_FORMAT "\"\n",
+           SV_ARG(b), SV_ARG(c));
+  }
+
+  SV d = SV("is");
+  SV e = sv_slice(a, 5, 2);
+  if (!sv_equals(d, e)) {
+    printf("ERROR(test_slicings): expected \"" SV_FORMAT
+           "\" but got \"" SV_FORMAT "\"\n",
+           SV_ARG(d), SV_ARG(e));
+  }
+
+  SV f = SV("is a");
+  SV g = sv_slice(a, 5, 4);
+  if (!sv_equals(f, g)) {
+    printf("ERROR(test_slicings): expected \"" SV_FORMAT
+           "\" but got \"" SV_FORMAT "\"\n",
+           SV_ARG(f), SV_ARG(g));
+  }
+}
+
 int main() {
   test_initialization();
   test_comparisons();
+  test_slicings();
 
   return 0;
 }
