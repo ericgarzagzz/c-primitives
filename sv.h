@@ -11,13 +11,13 @@
 #define SV_ARG(sv) (int)(sv).count, (sv).data
 
 typedef struct {
-  const char *data;
+  const char* data;
   size_t count;
 } SV;
 
 /* initializers */
-SV sv_from_cstr(const char *cstr);
-SV sv_from_str(const char *str, size_t str_size);
+SV sv_from_cstr(const char* cstr);
+SV sv_from_str(const char* str, size_t str_size);
 
 /* comparison */
 bool sv_equals(SV a, SV b);
@@ -28,18 +28,18 @@ bool sv_ends_with(SV sv, SV suffix);
 SV sv_slice(SV s, size_t pos, size_t len);
 
 /* chopping */
-bool sv_chop_prefix(SV *s, SV prefix);
-bool sv_chop_suffix(SV *s, SV suffix);
+bool sv_chop_prefix(SV* s, SV prefix);
+bool sv_chop_suffix(SV* s, SV suffix);
 
 /* searching */
 size_t sv_find_substring(SV haystack, SV needle, size_t start);
 size_t sv_find(SV haystack, SV needle);
 
-#endif // SV_H
+#endif  // SV_H
 
 #ifdef SV_IMPLEMENTATION
 
-SV sv_from_cstr(const char *cstr) {
+SV sv_from_cstr(const char* cstr) {
   SV sv = {
       .data = cstr,
       .count = strlen(cstr),
@@ -47,7 +47,7 @@ SV sv_from_cstr(const char *cstr) {
   return sv;
 }
 
-SV sv_from_str(const char *str, size_t str_size) {
+SV sv_from_str(const char* str, size_t str_size) {
   SV sv = {
       .data = str,
       .count = str_size,
@@ -65,10 +65,9 @@ bool sv_starts_with(SV sv, SV prefix) {
 }
 
 bool sv_ends_with(SV sv, SV suffix) {
-  if (sv.count < suffix.count)
-    return false;
+  if (sv.count < suffix.count) return false;
 
-  const char *offset = sv.data + sv.count - suffix.count;
+  const char* offset = sv.data + sv.count - suffix.count;
   return memcmp(offset, suffix.data, suffix.count) == 0;
 }
 
@@ -84,9 +83,8 @@ SV sv_slice(SV s, size_t pos, size_t len) {
   return sv;
 }
 
-bool sv_chop_prefix(SV *s, SV prefix) {
-  if (!sv_starts_with(*s, prefix))
-    return false;
+bool sv_chop_prefix(SV* s, SV prefix) {
+  if (!sv_starts_with(*s, prefix)) return false;
 
   s->data += prefix.count;
   s->count -= prefix.count;
@@ -94,9 +92,8 @@ bool sv_chop_prefix(SV *s, SV prefix) {
   return true;
 }
 
-bool sv_chop_suffix(SV *s, SV suffix) {
-  if (!sv_ends_with(*s, suffix))
-    return false;
+bool sv_chop_suffix(SV* s, SV suffix) {
+  if (!sv_ends_with(*s, suffix)) return false;
 
   s->count -= suffix.count;
 
@@ -104,17 +101,14 @@ bool sv_chop_suffix(SV *s, SV suffix) {
 }
 
 size_t sv_find_substring(SV haystack, SV needle, size_t start) {
-  if (start > haystack.count)
-    return (size_t)-1;
+  if (start > haystack.count) return (size_t)-1;
 
-  if (needle.count > haystack.count - start)
-    return (size_t)-1;
+  if (needle.count > haystack.count - start) return (size_t)-1;
 
   const size_t last = haystack.count - needle.count;
 
   for (size_t i = start; i <= last; i++) {
-    if (memcmp(haystack.data + i, needle.data, needle.count) == 0)
-      return i;
+    if (memcmp(haystack.data + i, needle.data, needle.count) == 0) return i;
   }
 
   return (size_t)-1;

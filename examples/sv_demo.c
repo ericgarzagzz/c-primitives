@@ -1,9 +1,10 @@
 #define SV_IMPLEMENTATION
-#include "../sv.h"
 #include <assert.h>
 #include <stdio.h>
 
-void test_passed(const char *name) { printf("%s passed\n", name); }
+#include "../sv.h"
+
+void test_passed(const char* name) { printf("%s passed\n", name); }
 
 void test_initialization() {
   SV msg = SV("This is a message");
