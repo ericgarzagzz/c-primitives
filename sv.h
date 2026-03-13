@@ -31,6 +31,10 @@ SV sv_slice(SV s, size_t pos, size_t len);
 bool sv_chop_prefix(SV *s, SV prefix);
 bool sv_chop_suffix(SV *s, SV suffix);
 
+/* searching */
+size_t sv_find_substring(SV haystack, SV needle, size_t start);
+size_t sv_find(SV haystack, SV needle);
+
 #endif // SV_H
 
 #ifdef SV_IMPLEMENTATION
@@ -97,6 +101,27 @@ bool sv_chop_suffix(SV *s, SV suffix) {
   s->count -= suffix.count;
 
   return true;
+}
+
+size_t sv_find_substring(SV haystack, SV needle, size_t start) {
+  if (start > haystack.count)
+    return (size_t)-1;
+
+  if (needle.count > haystack.count - start)
+    return (size_t)-1;
+
+  const size_t last = haystack.count - needle.count;
+
+  for (size_t i = start; i <= last; i++) {
+    if (memcmp(haystack.data + i, needle.data, needle.count) == 0)
+      return i;
+  }
+
+  return (size_t)-1;
+}
+
+size_t sv_find(SV haystack, SV needle) {
+  return sv_find_substring(haystack, needle, 0);
 }
 
 #endif

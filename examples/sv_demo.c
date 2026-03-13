@@ -95,11 +95,31 @@ void test_chopping() {
   test_passed("test_chopping");
 }
 
+void test_searching() {
+  SV a = SV("bananas");
+
+  assert(sv_find(a, SV("ban")) == 0);
+  assert(sv_find(a, SV("ana")) == 1);
+  assert(sv_find(a, SV("nas")) == 4);
+  assert(sv_find(a, SV("apple")) == (size_t)-1);
+
+  assert(sv_find_substring(a, SV("ana"), 2) == 3);
+  assert(sv_find_substring(a, SV("ana"), 4) == (size_t)-1);
+  assert(sv_find_substring(a, SV("s"), a.count + 1) == (size_t)-1);
+
+  assert(sv_find(a, SV("")) == 0);
+  assert(sv_find_substring(a, SV(""), 4) == 4);
+  assert(sv_find_substring(a, SV(""), a.count) == a.count);
+
+  test_passed("test_searching");
+}
+
 int main() {
   test_initialization();
   test_comparisons();
   test_slicings();
   test_chopping();
+  test_searching();
 
   return 0;
 }
