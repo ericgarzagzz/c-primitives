@@ -119,11 +119,84 @@ void test_freeing() {
   test_passed("test_freeing");
 }
 
+void test_marks() {
+  struct Arena arena;
+
+  // Resets within a block
+  arena_init(&arena, 64);
+
+  int* a = arena_alloc(&arena, sizeof(int));
+  assert(a != NULL);
+  *a = 10;
+
+  struct ArenaMark mark = arena_mark(&arena);
+
+  int* b = arena_alloc(&arena, sizeof(int));
+  assert(b != NULL);
+  *b = 20;
+
+  arena_reset(&arena, mark);
+
+  int* c = arena_alloc(&arena, sizeof(int));
+  assert(c != NULL);
+  assert(c == b);
+  *c = 30;
+  assert(*a == 10);
+  assert(*c == 30);
+
+  arena_free(&arena);
+
+  // Resets across blocks
+  arena_init(&arena, 32);
+
+  void* first = arena_alloc(&arena, 24);
+  assert(first != NULL);
+
+  struct ArenaMark growth_mark = arena_mark(&arena);
+  struct ArenaBlock* marked_block = arena.current;
+
+  void* second = arena_alloc(&arena, 24);
+  assert(second != NULL);
+  assert(arena.current != marked_block);
+
+  arena_reset(&arena, growth_mark);
+
+  assert(arena.current == marked_block);
+  assert(arena.current->next == NULL);
+
+  void* third = arena_alloc(&arena, 24);
+  assert(third != NULL);
+  assert(arena.current != marked_block);
+
+  arena_free(&arena);
+
+  // Resets empty arena
+  arena_init(&arena, 32);
+
+  struct ArenaMark empty_mark = arena_mark(&arena);
+  void* ptr = arena_alloc(&arena, 24);
+  assert(ptr != NULL);
+
+  arena_reset(&arena, empty_mark);
+
+  assert(arena.first == NULL);
+  assert(arena.current == NULL);
+
+  ptr = arena_alloc(&arena, 24);
+  assert(ptr != NULL);
+  assert(arena.first != NULL);
+  assert(arena.current == arena.first);
+
+  arena_free(&arena);
+  test_passed("test_marks");
+}
+
 int main() {
   test_initialization();
   test_allocations();
   test_growth();
   test_freeing();
+  test_marks();
 
   return 0;
 }

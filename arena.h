@@ -14,6 +14,11 @@ struct ArenaBlock {
   struct ArenaBlock* next;
 };
 
+struct ArenaMark {
+  struct ArenaBlock* block;
+  size_t used;
+};
+
 struct Arena {
   struct ArenaBlock* first;
   struct ArenaBlock* current;
@@ -24,7 +29,13 @@ void arena_init(struct Arena* arena, size_t default_block_size);
 void* arena_alloc(struct Arena* arena, size_t size);
 void arena_free(struct Arena* arena);
 
+// Marks
+struct ArenaMark arena_mark(struct Arena* arena);
+void arena_reset(struct Arena* arena, struct ArenaMark mark);
+
 static struct ArenaBlock* arena_block_create(size_t capacity);
+static void arena_block_chain_free(struct ArenaBlock* block);
+
 static size_t align_up(size_t n, size_t align);
 
 #endif  // ARENA_H
@@ -81,15 +92,41 @@ void* arena_alloc(struct Arena* arena, size_t size) {
 void arena_free(struct Arena* arena) {
   assert(arena != NULL);
 
-  struct ArenaBlock* block = arena->first;
-  while (block != NULL) {
-    struct ArenaBlock* next = block->next;  // Save before prev is freed
-    free(block);
-    block = next;
-  }
+  arena_block_chain_free(arena->first);
 
   arena->first = NULL;
   arena->current = NULL;
+}
+
+struct ArenaMark arena_mark(struct Arena* arena) {
+  assert(arena != NULL);
+
+  struct ArenaMark mark = {
+      .block = NULL,
+      .used = 0,
+  };
+  if (arena->current != NULL) {
+    mark.block = arena->current;
+    mark.used = arena->current->used;
+  }
+  return mark;
+}
+
+void arena_reset(struct Arena* arena, struct ArenaMark mark) {
+  assert(arena != NULL);
+
+  if (mark.block == NULL) {
+    arena_block_chain_free(arena->first);
+    arena->first = NULL;
+    arena->current = NULL;
+    return;
+  }
+
+  struct ArenaBlock* tail = mark.block->next;
+  mark.block->next = NULL;
+  arena->current = mark.block;
+  mark.block->used = mark.used;
+  arena_block_chain_free(tail);
 }
 
 static struct ArenaBlock* arena_block_create(size_t capacity) {
@@ -104,6 +141,14 @@ static struct ArenaBlock* arena_block_create(size_t capacity) {
   block->used = 0;
   block->next = NULL;
   return block;
+}
+
+static void arena_block_chain_free(struct ArenaBlock* block) {
+  while (block != NULL) {
+    struct ArenaBlock* next = block->next;  // Save before prev is freed
+    free(block);
+    block = next;
+  }
 }
 
 static size_t align_up(size_t n, size_t align) {
