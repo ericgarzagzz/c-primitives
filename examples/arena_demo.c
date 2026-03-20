@@ -191,12 +191,49 @@ void test_marks() {
   test_passed("test_marks");
 }
 
+void test_large_allocations() {
+  struct Arena arena;
+  arena_init(&arena, 32);
+
+  char* first = arena_alloc(&arena, 64);
+  assert(first != NULL);
+  assert(arena.first != NULL);
+  assert(arena.current == arena.first);
+  assert(arena.first->next == NULL);
+  assert(arena.current->capacity >= 64);
+
+  for (size_t i = 0; i < 64; ++i) {
+    first[i] = (char)i;
+  }
+
+  for (size_t i = 0; i < 64; ++i) {
+    assert(first[i] == (char)i);
+  }
+
+  char* second = arena_alloc(&arena, 80);
+  assert(second != NULL);
+  assert(arena.first != arena.current);
+  assert(arena.current->capacity >= 80);
+
+  for (size_t i = 0; i < 80; ++i) {
+    second[i] = (char)(i + 1);
+  }
+
+  for (size_t i = 0; i < 80; ++i) {
+    assert(second[i] == (char)(i + 1));
+  }
+
+  arena_free(&arena);
+  test_passed("test_large_allocations");
+}
+
 int main() {
   test_initialization();
   test_allocations();
   test_growth();
   test_freeing();
   test_marks();
+  test_large_allocations();
 
   return 0;
 }
