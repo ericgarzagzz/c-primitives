@@ -6,6 +6,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <stdlib.h>
+#include <string.h>
 
 struct ArenaBlock {
   uint8_t* data;
@@ -35,6 +36,9 @@ void arena_reset(struct Arena* arena, struct ArenaMark mark);
 
 static struct ArenaBlock* arena_block_create(size_t capacity);
 static void arena_block_chain_free(struct ArenaBlock* block);
+
+// Helpers
+char* arena_strndup(struct Arena* arena, const char* s, size_t n);
 
 static size_t align_up(size_t n, size_t align);
 
@@ -160,6 +164,19 @@ static void arena_block_chain_free(struct ArenaBlock* block) {
     free(block);
     block = next;
   }
+}
+
+char* arena_strndup(struct Arena* arena, const char* s, size_t n) {
+  if (n == SIZE_MAX) return NULL;
+  if (s == NULL && n > 0) return NULL;
+
+  n = strnlen(s, n);
+
+  char* dst = arena_alloc(arena, n + 1);
+  if (dst == NULL) return NULL;
+  if (n > 0) memcpy(dst, s, n);
+  dst[n] = '\0';
+  return dst;
 }
 
 static size_t align_up(size_t n, size_t align) {

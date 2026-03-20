@@ -3,6 +3,7 @@
 #include <stdalign.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <string.h>
 
 #include "../arena.h"
 
@@ -227,6 +228,152 @@ void test_large_allocations() {
   test_passed("test_large_allocations");
 }
 
+void test_strndup() {
+  struct Arena arena;
+
+  // Copies empty strings
+  arena_init(&arena, 32);
+
+  struct ArenaMark empty_mark = arena_mark(&arena);
+  char* empty = arena_strndup(&arena, "banana", 0);
+  assert(empty != NULL);
+  assert(strcmp(empty, "") == 0);
+  assert(empty[0] == '\0');
+  assert(arena.current->used - empty_mark.used == 1);
+
+  arena_free(&arena);
+
+  // Copies a prefix
+  arena_init(&arena, 32);
+
+  struct ArenaMark prefix_mark = arena_mark(&arena);
+  char* prefix = arena_strndup(&arena, "banana", 3);
+  assert(prefix != NULL);
+  assert(strcmp(prefix, "ban") == 0);
+  assert(prefix[3] == '\0');
+  assert(arena.current->used - prefix_mark.used == 4);
+
+  arena_free(&arena);
+
+  // Copies shorter strings when n is larger
+  arena_init(&arena, 32);
+
+  struct ArenaMark longer_mark = arena_mark(&arena);
+  char* longer = arena_strndup(&arena, "banana", 20);
+  assert(longer != NULL);
+  assert(strcmp(longer, "banana") == 0);
+  assert(longer[6] == '\0');
+  assert(arena.current->used - longer_mark.used == 7);
+
+  arena_free(&arena);
+
+  // Stops at the first null byte
+  arena_init(&arena, 32);
+
+  struct ArenaMark short_mark = arena_mark(&arena);
+  char short_src[] = {'h', 'i', '\0', 'x', 'y'};
+  char* short_copy = arena_strndup(&arena, short_src, sizeof(short_src));
+  assert(short_copy != NULL);
+  assert(strcmp(short_copy, "hi") == 0);
+  assert(short_copy[2] == '\0');
+  assert(arena.current->used - short_mark.used == 3);
+
+  arena_free(&arena);
+
+  // Reuses storage after reset
+  arena_init(&arena, 32);
+
+  struct ArenaMark reset_mark = arena_mark(&arena);
+  char* before_reset = arena_strndup(&arena, "banana", 6);
+  assert(before_reset != NULL);
+  assert(strcmp(before_reset, "banana") == 0);
+
+  arena_reset(&arena, reset_mark);
+
+  char* after_reset = arena_strndup(&arena, "apple", 5);
+  assert(after_reset != NULL);
+  assert(after_reset == before_reset);
+  assert(strcmp(after_reset, "apple") == 0);
+
+  arena_free(&arena);
+
+  // Frees grown tail blocks after reset
+  arena_init(&arena, 8);
+
+  char* base = arena_strndup(&arena, "a", 1);
+  assert(base != NULL);
+  struct ArenaMark grown_mark = arena_mark(&arena);
+
+  char big_src[40];
+  for (size_t i = 0; i < sizeof(big_src) - 1; ++i) {
+    big_src[i] = 'a' + (char)(i % 26);
+  }
+  big_src[sizeof(big_src) - 1] = '\0';
+
+  char* grown = arena_strndup(&arena, big_src, sizeof(big_src) - 1);
+  assert(grown != NULL);
+  assert(arena.first != arena.current);
+
+  arena_reset(&arena, grown_mark);
+
+  assert(arena.current == grown_mark.block);
+  assert(arena.current->next == NULL);
+
+  char* grown_again = arena_strndup(&arena, big_src, sizeof(big_src) - 1);
+  assert(grown_again != NULL);
+  assert(strcmp(grown_again, big_src) == 0);
+  assert(arena.first != arena.current);
+
+  arena_free(&arena);
+
+  // Handles null inputs
+  arena_init(&arena, 32);
+
+  struct ArenaMark null_mark = arena_mark(&arena);
+  char* null_empty = arena_strndup(&arena, NULL, 0);
+  assert(null_empty != NULL);
+  assert(strcmp(null_empty, "") == 0);
+  assert(arena.current->used - null_mark.used == 1);
+
+  struct ArenaMark null_fail_mark = arena_mark(&arena);
+  char* null_copy = arena_strndup(&arena, NULL, 4);
+  assert(null_copy == NULL);
+  assert(arena.current == null_fail_mark.block);
+  assert(arena.current->used == null_fail_mark.used);
+
+  arena_free(&arena);
+
+  // Grows for large strings
+  arena_init(&arena, 8);
+
+  char large_src[40];
+  for (size_t i = 0; i < sizeof(large_src) - 1; ++i) {
+    large_src[i] = 'a' + (char)(i % 26);
+  }
+  large_src[sizeof(large_src) - 1] = '\0';
+
+  char* large_copy = arena_strndup(&arena, large_src, sizeof(large_src) - 1);
+  assert(large_copy != NULL);
+  assert(strcmp(large_copy, large_src) == 0);
+  assert(arena.current == arena.first);
+  assert(arena.current->capacity >= sizeof(large_src));
+
+  arena_free(&arena);
+
+  // Rejects overflow-sized requests
+  arena_init(&arena, 8);
+
+  struct ArenaMark overflow_mark = arena_mark(&arena);
+  char* overflow = arena_strndup(&arena, "a", SIZE_MAX);
+  assert(overflow == NULL);
+  assert(arena.current == overflow_mark.block);
+  assert(arena.first == NULL);
+  assert(arena.current == NULL);
+
+  arena_free(&arena);
+  test_passed("test_strndup");
+}
+
 int main() {
   test_initialization();
   test_allocations();
@@ -234,6 +381,7 @@ int main() {
   test_freeing();
   test_marks();
   test_large_allocations();
+  test_strndup();
 
   return 0;
 }
