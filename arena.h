@@ -50,10 +50,19 @@ void arena_init(struct Arena* arena, size_t default_block_size) {
 
 void* arena_alloc(struct Arena* arena, size_t size) {
   assert(arena != NULL);
-  assert(size > 0 && size <= SIZE_MAX);
+  assert(size > 0);
+
+  size_t align = alignof(max_align_t);
+  assert(size <= SIZE_MAX - (align - 1));
+
+  size_t aligned_size = size + align - 1;
 
   if (arena->first == NULL) {
-    arena->first = arena_block_create(arena->default_block_size);
+    size_t capacity = arena->default_block_size;
+    if (capacity < aligned_size) {
+      capacity = aligned_size;
+    }
+    arena->first = arena_block_create(capacity);
     if (arena->first == NULL) {
       return NULL;
     }
@@ -63,16 +72,15 @@ void* arena_alloc(struct Arena* arena, size_t size) {
   struct ArenaBlock* block = arena->current;
   assert(block != NULL);
 
-  size_t align = alignof(max_align_t);
   size_t start = align_up(block->used, align);
 
-  if ((start + size) > block->capacity) {
+  if (start > block->capacity || size > block->capacity - start) {
     assert(block->next == NULL);
     size_t new_capacity = arena->default_block_size;
     // NOTE: Block starts with used = 0, but check alignment anyways in case
     // that changes over time
-    if (new_capacity < (size + align - 1)) {
-      new_capacity = size + align - 1;
+    if (new_capacity < aligned_size) {
+      new_capacity = aligned_size;
     }
     struct ArenaBlock* new_block = arena_block_create(new_capacity);
     if (new_block == NULL) return NULL;
@@ -81,6 +89,9 @@ void* arena_alloc(struct Arena* arena, size_t size) {
     arena->current = new_block;
     block = new_block;
     start = align_up(block->used, align);
+
+    assert(start <= block->capacity);
+    assert(size <= block->capacity - start);
   }
 
   void* ptr = block->data + start;
